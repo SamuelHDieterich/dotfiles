@@ -67,6 +67,10 @@ in
       ## Disk health, logged to the journal.
       services.smartd.enable = true;
 
+      # Power
+      ## Runs powertop --auto-tune at boot.
+      powerManagement.powertop.enable = true;
+
       # Programs
       programs.tmux.enable = true; # Sessions survive a dropped SSH connection
 
