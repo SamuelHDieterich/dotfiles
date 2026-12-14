@@ -147,7 +147,7 @@ in
     };
 
   flake.homeModules.${hostname} =
-    { ... }:
+    { config, ... }:
     {
       imports = with inputs.self.homeModules; [
         base # Base home configuration
@@ -168,9 +168,10 @@ in
         desktop # Removable disks, default editor and man pager
         theme # Cursor, GTK theme and dark mode
         kanshi # Display profiles
+        noctalia # Desktop shell: bar, notifications, launcher, OSDs, wallpaper
         # Utilities
-        waybar # Wayland status bar
-        dunst # Notification daemon
+        # waybar # Wayland status bar
+        # dunst # Notification daemon
         rclone # Rsync-like program for cloud storage
         yazi # TUI file manager
         thunar # Thunar terminal helper config
@@ -191,6 +192,22 @@ in
           variant = "intl";
         }
       ];
+
+      # Noctalia answers every action it registers: launcher, OSD keys, screenshots and more
+      keybindings.prefer = [ "noctalia" ];
+
+      # Noctalia settings tied to this laptop
+      programs.noctalia.settings = {
+        # Relative to the i5-13450HX's TjMax (coretemp temp1_crit), where it throttles; laptop CPUs sit well above the 60/85 defaults under load
+        system.monitor =
+          let
+            tjMax = 100;
+          in
+          {
+            cpu_temp_activity_threshold = tjMax - 15;
+            cpu_temp_critical_threshold = tjMax - 5;
+          };
+      };
 
       # Shell
       shell.include = [
