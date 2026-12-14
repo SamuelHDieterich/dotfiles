@@ -80,6 +80,7 @@ in
         obs-studio # OBS Studio for screen recording and streaming
         thunar # Thunar file manager
         games # Games and emulators
+        kdeconnect # Phone integration: firewall ports, CLI, sshfs
       ];
 
       # Base configuration
@@ -174,6 +175,7 @@ in
         yazi # TUI file manager
         thunar # Thunar terminal helper config
         syncthing # File synchronization
+        kdeconnect # KDE Connect daemon
       ];
 
       # Base

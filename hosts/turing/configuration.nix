@@ -76,6 +76,7 @@ in
         tailscale # Tailscale VPN client
         # Misc modules
         thunar # Thunar file manager
+        kdeconnect # Phone integration: firewall ports, CLI, sshfs
       ];
 
       # Base configuration
@@ -161,6 +162,7 @@ in
         yazi # TUI file manager
         thunar # Thunar terminal helper config
         syncthing # File synchronization
+        kdeconnect # KDE Connect daemon
       ];
 
       # Base
