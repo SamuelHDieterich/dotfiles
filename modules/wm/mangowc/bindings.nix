@@ -11,24 +11,41 @@
       msnap = inputs.msnap.packages.${pkgs.stdenv.hostPlatform.system}.msnap;
     in
     {
-      imports = [ inputs.self.homeModules.rofi ];
+      imports = [
+        inputs.self.homeModules.rofi
+        inputs.self.homeModules.keybindingDefaults
+      ];
       home.packages = [ msnap ]; # msnap on PATH for CLI + `msnap gui`
+
+      keybindings.providers = config.lib.keybindings.mkProvider "msnap" {
+        packages = [
+          msnap # Screenshot and screencast tool for mango
+        ];
+        actions = {
+          # The GUI picks region, window or screen itself, so it answers the default mode
+          screenshotRegion = "${lib.getExe msnap} gui";
+          screenshotWindow = {
+            command = "${lib.getExe msnap} shot --window";
+            # msnap reads the focused window from mango's mmsg through jq
+            packages = with pkgs; [
+              jq # JSON processor
+            ];
+          };
+          screenshotScreen = "${lib.getExe msnap} shot";
+        };
+      };
 
       wayland.windowManager.mango.settings =
         let
-          mod = "SUPER";
-          rofi-command = "${lib.getExe config.programs.rofi.finalPackage} -steal-focus";
-          terminal = lib.getExe' pkgs.foot "footclient";
-          filemanager = lib.getExe pkgs.thunar;
-          webbrowser = lib.getExe pkgs.firefox;
-          editor = lib.getExe pkgs.vscode;
-          pass = lib.getExe pkgs.keepassxc;
-          lock = "loginctl lock-session";
-          drun = "${rofi-command} -show drun -show-icons";
-          run = "${rofi-command} -show run -no-show-icons";
-          emoji = "${rofi-command} -show emoji -no-show-icons -emoji-mode copy";
-          colorpicker = "${lib.getExe pkgs.hyprpicker} -a";
-          screenshot = "${lib.getExe msnap} gui";
+          mod = lib.toUpper config.keybindings.mod;
+          render =
+            bind:
+            let
+              mods = if bind.mods == [ ] then "NONE" else lib.concatMapStringsSep "+" lib.toUpper bind.mods;
+            in
+            "${mods}, ${bind.key}, spawn, ${bind.command}";
+          lockedBinds = builtins.filter (bind: bind.locked) config.keybindings.binds;
+          unlockedBinds = builtins.filter (bind: !bind.locked) config.keybindings.binds;
         in
         {
           # Key bindings
@@ -77,40 +94,9 @@
             "${mod},        T,      setlayout, tile"
             "${mod},        M,      setlayout, monocle"
             "${mod}+SHIFT,  Return, zoom"
-
-            # Applications shortcuts
-            "${mod}, Return,  spawn, ${terminal}"
-            "${mod}, E,       spawn, ${filemanager}"
-            "${mod}, B,       spawn, ${webbrowser}"
-            "${mod}, V,       spawn, ${editor}"
-            "${mod}, K,       spawn, ${pass}"
-            "${mod}, A,       spawn, ${drun}"
-            "${mod}, R,       spawn, ${run}"
-            "${mod}, Period,  spawn, ${emoji}"
-            "${mod}, P,       spawn, ${colorpicker}"
-            "${mod}, L,       spawn, ${lock}"
-
-            # Screenshots
-            "NONE,    Print,  spawn, ${screenshot}"
-            "${mod},  S,      spawn, ${screenshot}"
-
-            # Brightness
-            "NONE,  XF86MonBrightnessUp,    spawn, ${lib.getExe pkgs.brightnessctl} s +2%"
-            "SHIFT, XF86MonBrightnessUp,    spawn, ${lib.getExe pkgs.brightnessctl} s 100%"
-            "NONE,  XF86MonBrightnessDown,  spawn, ${lib.getExe pkgs.brightnessctl} s 2%-"
-            "SHIFT, XF86MonBrightnessDown,  spawn, ${lib.getExe pkgs.brightnessctl} s 0%"
-
-            # Volume
-            "NONE,  XF86AudioRaiseVolume, spawn,  ${lib.getExe' pkgs.wireplumber "wpctl"} set-volume  @DEFAULT_SINK@ 5%+"
-            "NONE,  XF86AudioLowerVolume, spawn,  ${lib.getExe' pkgs.wireplumber "wpctl"} set-volume  @DEFAULT_SINK@ 5%-"
-            "NONE,  XF86AudioMute,        spawn,  ${lib.getExe' pkgs.wireplumber "wpctl"} set-mute    @DEFAULT_SINK@ toggle"
-            "SHIFT, XF86AudioMute,        spawn,  ${lib.getExe' pkgs.wireplumber "wpctl"} set-mute    @DEFAULT_SOURCE@ toggle"
-
-            # Media
-            "NONE,  XF86AudioNext,    spawn,  ${lib.getExe pkgs.playerctl}  next"
-            "NONE,  XF86AudioPlay,    spawn,  ${lib.getExe pkgs.playerctl}  play-pause"
-            "NONE,  XF86AudioPrev,    spawn,  ${lib.getExe pkgs.playerctl}  previous"
           ]
+          # Launch and trigger actions from the shared keybindings
+          ++ map render unlockedBinds
           ++ (
             # Tags
             # binds $mod + [shift +] {1..9} to [move to] tag {1..9}
@@ -128,6 +114,8 @@
               ) 9
             )
           );
+          # Shared actions marked `locked`; mango has no repeat flag, so `repeat` is ignored here
+          bindl = map render lockedBinds;
           # Mouse bindings
           mousebind = [
             # Window manipulation

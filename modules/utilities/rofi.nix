@@ -1,3 +1,4 @@
+{ inputs, ... }:
 {
   flake.homeModules.rofi =
     {
@@ -6,7 +7,21 @@
       lib,
       ...
     }:
+    let
+      rofiExe = lib.getExe config.programs.rofi.finalPackage;
+    in
     {
+      imports = [ inputs.self.homeModules.keybindings ];
+
+      keybindings.providers = config.lib.keybindings.mkProvider "rofi" {
+        actions = {
+          launcher = "${rofiExe} -steal-focus -show drun -show-icons";
+          run = "${rofiExe} -steal-focus -show run -no-show-icons";
+          emoji = "${rofiExe} -steal-focus -show emoji -no-show-icons -emoji-mode copy";
+          dmenu = "${rofiExe} -dmenu";
+        };
+      };
+
       programs.rofi = {
         enable = true;
         plugins = with pkgs; [

@@ -7,8 +7,38 @@
       lib,
       ...
     }:
+    let
+      screenshot-command =
+        mode:
+        pkgs.writeShellScript "screenshot-command" ''
+          SCREENSHOT_DIR=~/Pictures/Screenshots
+          FILENAME=$(date +%Y-%m-%d_%H-%M-%S)
+          mkdir -p $SCREENSHOT_DIR
+          ${lib.getExe pkgs.hyprshot} -m ${mode} -z -s -o $SCREENSHOT_DIR -f $FILENAME.png
+          sleep 0.5 # Wait for the screenshot to be saved
+          ${lib.getExe pkgs.swappy} -f $SCREENSHOT_DIR/$FILENAME.png
+        '';
+    in
     {
-      imports = [ inputs.self.homeModules.rofi ];
+      imports = [
+        inputs.self.homeModules.rofi
+        inputs.self.homeModules.keybindingDefaults
+      ];
+
+      # msnap is mango-only; Hyprland keeps hyprshot + swappy
+      keybindings.providers = config.lib.keybindings.mkProvider "hyprshot" {
+        actions = {
+          screenshotRegion = "${screenshot-command "region"}";
+          screenshotWindow = "${screenshot-command "window"}";
+          screenshotScreen = "${screenshot-command "output"}";
+        };
+      };
+      keybindings.actions = {
+        screenshotRegion.provider = lib.mkDefault "hyprshot";
+        screenshotWindow.provider = lib.mkDefault "hyprshot";
+        screenshotScreen.provider = lib.mkDefault "hyprshot";
+      };
+
       xdg.configFile = {
         "swappy/config".text = ''
           [Default]
@@ -19,37 +49,22 @@
 
       wayland.windowManager.hyprland.settings =
         let
-          rofi-command = "${lib.getExe config.programs.rofi.finalPackage} -steal-focus";
-          screenshot-command =
-            mode:
-            pkgs.writeShellScript "screenshot-command" ''
-              SCREENSHOT_DIR=~/Pictures/Screenshots
-              FILENAME=$(date +%Y-%m-%d_%H-%M-%S)
-              mkdir -p $SCREENSHOT_DIR
-              ${lib.getExe pkgs.hyprshot} -m ${mode} -z -s -o $SCREENSHOT_DIR -f $FILENAME.png
-              sleep 0.5 # Wait for the screenshot to be saved
-              ${lib.getExe pkgs.swappy} -f $SCREENSHOT_DIR/$FILENAME.png
-            '';
+          render =
+            bind: "${lib.concatMapStringsSep " " lib.toUpper bind.mods}, ${bind.key}, exec, ${bind.command}";
+          bindsWhere =
+            locked: repeat:
+            map render (
+              builtins.filter (bind: bind.locked == locked && bind.repeat == repeat) config.keybindings.binds
+            );
         in
         {
-          "$mod" = "SUPER";
-          "$terminal" = lib.getExe' pkgs.foot "footclient";
-          "$filemanager" = lib.getExe pkgs.thunar;
-          "$webbrowser" = lib.getExe pkgs.firefox;
-          "$editor" = lib.getExe pkgs.vscode;
-          "$pass" = lib.getExe pkgs.keepassxc;
-          "$lock" = "loginctl lock-session";
-          "$drun" = "${rofi-command} -show drun -show-icons";
-          "$run" = "${rofi-command} -show run -no-show-icons";
-          "$emoji" = "${rofi-command} -show emoji -no-show-icons -emoji-mode copy";
-          "$colorpicker" = "${lib.getExe pkgs.hyprpicker} -a";
+          "$mod" = lib.toUpper config.keybindings.mod;
           bind = [
             # General system
             "$mod, C, killactive"
             "$mod, delete, exit"
             "$mod, F, fullscreen"
             "$mod, space, togglefloating"
-            "$mod, L, exec, $lock"
 
             # Move focus
             "$mod, left, movefocus, l"
@@ -70,26 +85,9 @@
             # Scroll through existing workspaces
             "$mod, mouse_down, workspace, e+1"
             "$mod, mouse_up, workspace, e-1"
-
-            # Application shortcuts
-            "$mod, return, exec, $terminal"
-            "$mod, E, exec, $filemanager"
-            "$mod, B, exec, $webbrowser"
-            "$mod, V, exec, $editor"
-            "$mod, K, exec, $pass"
-            "$mod, A, exec, $drun"
-            "$mod, R, exec, $run"
-            "$mod, period, exec, $emoji"
-            "$mod, P, exec, $colorpicker"
-
-            # Screenshots
-            ", Print, exec, ${screenshot-command "region"}"
-            "$mod, S, exec, ${screenshot-command "region"}"
-            "SHIFT, Print, exec, ${screenshot-command "window"}"
-            "$mod SHIFT, S, exec, ${screenshot-command "window"}"
-            "ALT, Print, exec, ${screenshot-command "output"}"
-            "$mod ALT, S, exec, ${screenshot-command "output"}"
           ]
+          # Launch and trigger actions from the shared keybindings
+          ++ bindsWhere false false
           ++ (
             # Workspaces
             # binds $mod + [shift +] {1..9} to [move to] workspace {1..9}
@@ -111,24 +109,9 @@
             "$mod, mouse:272, movewindow"
             "$mod, mouse:273, resizewindow"
           ];
-          bindel = [
-            # Audio
-            ", XF86AudioRaiseVolume, exec, ${lib.getExe' pkgs.wireplumber "wpctl"} set-volume @DEFAULT_AUDIO_SINK@ 5%+"
-            ", XF86AudioLowerVolume, exec, ${lib.getExe' pkgs.wireplumber "wpctl"} set-volume @DEFAULT_AUDIO_SINK@ 5%-"
-            ", XF86AudioMute, exec, ${lib.getExe' pkgs.wireplumber "wpctl"} set-mute @DEFAULT_AUDIO_SINK@ toggle"
-            ", XF86AudioMicMute, exec, ${lib.getExe' pkgs.wireplumber "wpctl"} set-mute @DEFAULT_AUDIO_SOURCE@ toggle"
-
-            # OSD
-            ", XF86MonBrightnessUp, exec, ${lib.getExe pkgs.brightnessctl} s 10%+"
-            ", XF86MonBrightnessDown, exec, ${lib.getExe pkgs.brightnessctl} s 10%-"
-          ];
-          bindl = [
-            # Media
-            ", XF86AudioNext, exec, ${lib.getExe pkgs.playerctl} next"
-            ", XF86AudioPause, exec, ${lib.getExe pkgs.playerctl} play-pause"
-            ", XF86AudioPlay, exec, ${lib.getExe pkgs.playerctl} play-pause"
-            ", XF86AudioPrev, exec, ${lib.getExe pkgs.playerctl} previous"
-          ];
+          bindel = bindsWhere true true;
+          bindl = bindsWhere true false;
+          binde = bindsWhere false true;
         };
     };
 }

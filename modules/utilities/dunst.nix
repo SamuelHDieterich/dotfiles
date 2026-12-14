@@ -1,7 +1,10 @@
+{ inputs, ... }:
 {
   flake.homeModules.dunst =
-    { lib, pkgs, ... }:
+    { config, pkgs, ... }:
     {
+      imports = [ inputs.self.homeModules.keybindings ];
+
       home.packages = with pkgs; [
         dunst
         libnotify
@@ -15,7 +18,7 @@
             corner_radius = 5;
             show_indicators = false;
             # Default "/usr/bin/dmenu -p dunst" doesn't exist on NixOS
-            dmenu = "${lib.getExe pkgs.rofi} -dmenu -p dunst";
+            dmenu = "${config.keybindings.commands.dmenu} -p dunst";
           };
           urgency_low = {
             timeout = 5;

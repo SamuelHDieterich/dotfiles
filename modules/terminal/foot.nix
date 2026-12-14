@@ -1,7 +1,19 @@
+{ inputs, ... }:
 {
   flake.homeModules.foot =
-    { lib, pkgs, ... }:
     {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    {
+      imports = [ inputs.self.homeModules.keybindings ];
+
+      keybindings.providers = config.lib.keybindings.mkProvider "foot" {
+        actions.terminal = lib.getExe' pkgs.foot "footclient";
+      };
+
       programs.foot = {
         enable = true;
         server.enable = true;
