@@ -1,6 +1,6 @@
 {
   flake.homeModules.dunst =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
     {
       home.packages = with pkgs; [
         dunst
@@ -13,6 +13,9 @@
             follow = "mouse";
             font = "JetBrainsMono Nerd Font Mono 8";
             corner_radius = 5;
+            show_indicators = false;
+            # Default "/usr/bin/dmenu -p dunst" doesn't exist on NixOS
+            dmenu = "${lib.getExe pkgs.rofi} -dmenu -p dunst";
           };
           urgency_low = {
             timeout = 5;
