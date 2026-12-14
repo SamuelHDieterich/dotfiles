@@ -155,9 +155,10 @@ in
         desktop # Removable disks, default editor and man pager
         theme # Cursor, GTK theme and dark mode
         kanshi # Display profiles
+        noctalia # Desktop shell: bar, notifications, launcher, OSDs, wallpaper
         # Utilities
-        waybar # Wayland status bar
-        dunst # Notification daemon
+        # waybar # Wayland status bar
+        # dunst # Notification daemon
         rclone # Rsync-like program for cloud storage
         yazi # TUI file manager
         thunar # Thunar terminal helper config
@@ -181,6 +182,9 @@ in
           variant = "intl";
         }
       ];
+
+      # Noctalia answers every action it registers: launcher, OSD keys, screenshots and more
+      keybindings.prefer = [ "noctalia" ];
 
       # Shell
       shell.include = [
