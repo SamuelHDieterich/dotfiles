@@ -25,14 +25,9 @@
   flake.nixosModules.xdg =
     { pkgs, ... }:
     let
-      # xdg-desktop-portal-wlr's default screencast chooser tries a hardcoded list of menu binaries
-      # (slurp, wmenu, wofi, rofi, bemenu, mew, fuzzel) by bare name over `sh -c`.
-      # The systemd user unit it runs under has its own restricted PATH that doesn't include any of them,
-      # so every candidate fails with "command not found" and the request errors out.
-
-      # Builds a tabbed screen/window picker through rofi:
-      # "screens" and "windows" are each a rofi script mode (see rofi-script(5)),
-      # which is what gives rofi its mode-switcher tab bar.
+      # xdpw's default chooser looks up menu binaries by bare name, which its service PATH lacks,
+      # so ship a self-contained rofi picker with one script mode (tab) each for screens and windows.
+      # Every tool the scripts call belongs in runtimeInputs for the same reason.
       xdpwScreens = pkgs.writeShellApplication {
         name = "xdpw-screens";
         runtimeInputs = with pkgs; [
@@ -46,19 +41,17 @@
         runtimeInputs = with pkgs; [
           lswt # Lists Wayland toplevels
           jq
+          gnused # sed
+          coreutils # head, id
         ];
         text = builtins.readFile ./xdpw-chooser/windows.sh;
       };
-      # The launcher ties the two mode scripts above together into one tabbed rofi invocation.
-      # Paths are substituted here rather than passed as --flags on chooser_cmd:
-      # xdpw's ini parser (inih) caps a config line at 200 bytes (INI_MAX_LINE),
-      # and chooser_cmd plus two flagged store paths silently overflowed and got
-      # truncated mid-value, breaking screencast.
+      # Mode paths are baked into the script, not passed as flags: see chooser_cmd below.
       xdpwChooser = pkgs.writeShellApplication {
         name = "xdpw-chooser";
         runtimeInputs = with pkgs; [
           rofi
-          coreutils # mktemp/cat/rm under xdpw's restricted PATH
+          coreutils # mktemp, cat, rm
         ];
         text =
           builtins.replaceStrings
@@ -77,10 +70,8 @@
 
       xdg.portal.wlr.settings.screencast = {
         chooser_type = "simple";
-        # Must stay a single physical line (xdpw's ini parser re-invokes its
-        # handler once per continuation line and each call overwrites the
-        # previous value via strdup) and under inih's 200-byte INI_MAX_LINE
-        # (see xdpwChooser above) — hence a bare path with no arguments.
+        # Must stay a bare path on one line: xdpw's ini parser silently truncates lines past 200 bytes,
+        # and with continuation lines only the last one survives.
         chooser_cmd = "${xdpwChooser}/bin/xdpw-chooser";
         # Intel Arrow Lake-U (i915) exposes GPU-composited surfaces (e.g.Firefox)
         # as dmabufs with implicit/tiled modifiers that wlr-screencopy can't read
