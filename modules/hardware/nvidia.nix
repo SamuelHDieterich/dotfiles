@@ -94,7 +94,7 @@
           clinfo
           # Top GPU monitoring tool
           gpustat
-          nvtopPackages.full
+          nvtop
         ];
       };
     };

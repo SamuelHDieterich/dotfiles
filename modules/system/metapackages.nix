@@ -86,7 +86,7 @@ let
       mission-center # System information
       powertop # Power consumption monitor
       (btop.override { cudaSupport = true; }) # System monitor
-      nvtopPackages.full # GPU monitor
+      nvtop # GPU monitor
       # Replacements
       eza # ls replacement
       fd # Find replacement
