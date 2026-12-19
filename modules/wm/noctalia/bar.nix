@@ -5,6 +5,7 @@
       start = [ "workspaces" ];
       center = [ "group:stats" ];
       end = [
+        "media"
         "group:controls"
         "group:extras"
         "notifications"
@@ -99,6 +100,13 @@
         type = "volume";
         device = "input";
         peek = true;
+      };
+      # Round artwork on its own, title and artist slide out on hover; track changes already show on the OSD
+      media = {
+        peek = true;
+        circular_album_art = true;
+        hide_when_no_media = true;
+        title_scroll = "on_hover";
       };
       volume.peek = true;
       brightness.peek = true;
