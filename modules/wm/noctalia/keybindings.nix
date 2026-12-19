@@ -15,6 +15,7 @@
           emoji = "${noctalia} msg panel-toggle launcher /emo";
           run = "${noctalia} msg panel-toggle launcher /run";
           colorPicker = "${noctalia} msg color-pick";
+          lock = "${noctalia} msg session lock";
           screenshotRegion = "${noctalia} msg screenshot-region";
           screenshotWindow = "${noctalia} msg screenshot-window";
           screenshotScreen = "${noctalia} msg screenshot-fullscreen";
