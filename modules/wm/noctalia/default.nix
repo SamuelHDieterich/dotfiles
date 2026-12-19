@@ -1,7 +1,12 @@
 {
   # Replaces waybar + dunst + wbg: bar, notifications, launcher, OSDs and wallpaper in one shell
   flake.homeModules.noctalia =
-    { config, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     {
       programs.noctalia = {
         enable = true;
@@ -45,6 +50,10 @@
             "lfdominguez/claude-sessions"
           ];
           plugin_settings."icefish/phone-connect".battery_display = "hidden";
+          # The plugin finds accounts with `pgrep -x claude`, which misses the Nix-wrapped binary (its process is named .claude-unwrapped), so list them up front
+          plugin_settings."lfdominguez/claude-sessions".config_dirs = lib.mapAttrsToList (
+            _: account: account.configDir
+          ) (config.claudeCode.accounts or { });
 
           # Panels and surfaces
           control_center = {
