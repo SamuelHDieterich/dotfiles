@@ -26,6 +26,8 @@
         metapackages
         # Keyboard configuration
         inputs.self.modules.generic.keyboard
+        # Available shells
+        zsh
       ];
 
       options.base = {
