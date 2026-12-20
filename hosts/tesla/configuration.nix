@@ -78,7 +78,7 @@ in
         # Misc modules
         printing # Printer and scanner support
         obs-studio # OBS Studio for screen recording and streaming
-        thunar # Thunar file manager
+        luciole # Luciole file manager and file picker
         games # Games and emulators
         kdeconnect # Phone integration: firewall ports, CLI, sshfs
       ];
@@ -174,7 +174,7 @@ in
         # dunst # Notification daemon
         rclone # Rsync-like program for cloud storage
         yazi # TUI file manager
-        thunar # Thunar terminal helper config
+        luciole # Luciole file manager keybinding
         syncthing # File synchronization
         kdeconnect # KDE Connect daemon
       ];
@@ -195,6 +195,7 @@ in
 
       # Noctalia answers every action it registers: launcher, OSD keys, screenshots and more
       keybindings.prefer = [ "noctalia" ];
+      keybindings.actions.fileManager.provider = "luciole";
 
       # Noctalia settings tied to this laptop
       programs.noctalia.settings = {

@@ -75,7 +75,7 @@ in
         podman # Podman container runtime
         tailscale # Tailscale VPN client
         # Misc modules
-        thunar # Thunar file manager
+        luciole # Luciole file manager and file picker
         kdeconnect # Phone integration: firewall ports, CLI, sshfs
       ];
 
@@ -161,7 +161,7 @@ in
         # dunst # Notification daemon
         rclone # Rsync-like program for cloud storage
         yazi # TUI file manager
-        thunar # Thunar terminal helper config
+        luciole # Luciole file manager keybinding
         syncthing # File synchronization
         kdeconnect # KDE Connect daemon
       ];
@@ -185,6 +185,7 @@ in
 
       # Noctalia answers every action it registers: launcher, OSD keys, screenshots and more
       keybindings.prefer = [ "noctalia" ];
+      keybindings.actions.fileManager.provider = "luciole";
 
       # Shell
       shell.include = [

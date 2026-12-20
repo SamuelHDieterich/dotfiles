@@ -63,6 +63,7 @@
         pre-commit.follows = "git-hooks";
       };
     };
+    luciole.url = "github:noctalia-dev/luciole";
     mangowc = {
       url = "github:mangowm/mango";
       inputs.nixpkgs.follows = "nixpkgs";
