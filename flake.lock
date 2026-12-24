@@ -3,11 +3,11 @@
     "academic-research-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1798019827,
-        "narHash": "sha256-0ro6R1xGemCS2+cXrxjumOKKMOaQIhBeE5JrmXRafa4=",
+        "lastModified": 1798130168,
+        "narHash": "sha256-0owaNsFdQZSw9mXqLcAHsNk8zJdC+f0Uxc1Abub5M+s=",
         "owner": "Imbad0202",
         "repo": "academic-research-skills",
-        "rev": "0d9b09564fc85049a959973f3199411fadad7628",
+        "rev": "c3140d0ed695383e81fe90d0644bc4930f465590",
         "type": "github"
       },
       "original": {
@@ -53,11 +53,11 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1797998509,
-        "narHash": "sha256-wI35Ogn2T+QDwIQ96Gx02GfbLqFeN/ZjeOp/JfpOsNw=",
+        "lastModified": 1798133110,
+        "narHash": "sha256-qrPO6CJqIOCipTU0kNxZoFE9YNwmC+EI1GQHPbYUCCQ=",
         "owner": "sadjow",
         "repo": "claude-code-nix",
-        "rev": "d6b67cc7cf8899ff0a5ef344b2973f84d621cf40",
+        "rev": "72d81fd7fd858478ac46857caa01696ffc5c88d7",
         "type": "github"
       },
       "original": {
@@ -129,11 +129,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1797789313,
-        "narHash": "sha256-fF2sBDn9twosvV3O+x+3DPx2D8o2iIx3dL3NMfWnMMA=",
+        "lastModified": 1798112850,
+        "narHash": "sha256-HHIac/oLfI6NtX0JPDNCTn4rOZHoaEGhXKgCkZ20+yw=",
         "owner": "cachix",
         "repo": "devenv",
-        "rev": "16e9fae1ebbb34c5a8d5a80722a89ad012d45ce5",
+        "rev": "1ed5c621b8a294b719030fea147c7cd40ed1828f",
         "type": "github"
       },
       "original": {
@@ -412,11 +412,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797947730,
-        "narHash": "sha256-k43TF/UcOVGea9bDjoanhevvhwjc2xe+JACCdN8cMys=",
+        "lastModified": 1798081427,
+        "narHash": "sha256-jG8yArUAT/y+3AZhlIkb5jQvKiLwk5zS7Osvq5U5FvY=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "2bceff1495c3d01fd16f646361c7916b4c1a577c",
+        "rev": "46141248e1f027240150fe3c140c25ec66523efa",
         "type": "github"
       },
       "original": {
@@ -499,11 +499,11 @@
         "systems": "systems_3"
       },
       "locked": {
-        "lastModified": 1798138632,
-        "narHash": "sha256-oMQKiahh1QaP4s7rNdJYDvRgbxF+TScGsngOG7WYUag=",
+        "lastModified": 1798142610,
+        "narHash": "sha256-g1n12jhuyv+7bSHnsB0qOALkPA+6J6Q+Ig2v+gYckeg=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "947a45ca4ab305dcbe948111423c99935a4e927b",
+        "rev": "68f56922cd70e60194135cfbcc5e04ffa2b166e8",
         "type": "github"
       },
       "original": {
@@ -517,11 +517,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1798022173,
-        "narHash": "sha256-WFU4xXWOwgvetWgw8+BR5XpRs5gZQFEqcY5Y2dsldg8=",
+        "lastModified": 1798067195,
+        "narHash": "sha256-2xlWwzNGMJlpNbSJlh1EVNi1hCF+Ppd+mLS6Ih8otF0=",
         "owner": "noctalia-dev",
         "repo": "luciole",
-        "rev": "d8b60e8408856afb0f997a3041f7b9a6faa0d32f",
+        "rev": "4166078ef2d2053b29b4994a2b3a6aaf72327cff",
         "type": "github"
       },
       "original": {
@@ -539,11 +539,11 @@
         "scenefx": "scenefx"
       },
       "locked": {
-        "lastModified": 1798016248,
-        "narHash": "sha256-St/fpkVXn9XHrEY2zEbB5I40BjkKba+6a56ghsLMaXA=",
+        "lastModified": 1798110970,
+        "narHash": "sha256-Xbeg/HmY3GVfCH63cfySX6qmfoXMCKESu2BpFIvPOvI=",
         "owner": "mangowm",
         "repo": "mango",
-        "rev": "a1b6ffad602decd05ee7b7766db748575df64c5c",
+        "rev": "ed0086e2d462dbb246a7c8804e7c55dbaf516144",
         "type": "github"
       },
       "original": {
@@ -756,11 +756,11 @@
         "systems": "systems_6"
       },
       "locked": {
-        "lastModified": 1796767873,
-        "narHash": "sha256-x3cu6AZKei3BG8NfQTQ0jX06tDyxgHGB1hl9WzNx1ug=",
+        "lastModified": 1798047562,
+        "narHash": "sha256-sEwuYSlubCO4eXdYEY+uysM3dIaKHN8bCd1wSF6P1SM=",
         "owner": "nix-community",
         "repo": "nixvim",
-        "rev": "7a670a66c735f4d27b61975625582d535ae85644",
+        "rev": "073d2ee99c5de9550b2b9ee597abf9dd7eadefca",
         "type": "github"
       },
       "original": {
