@@ -39,6 +39,10 @@
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
+    flightdeck = {
+      url = "github:scasella/claude-flightdeck";
+      flake = false;
+    };
     git-hooks = {
       url = "github:cachix/git-hooks.nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -57,6 +61,13 @@
       inputs = {
         nixpkgs.follows = "nixpkgs";
         pre-commit.follows = "git-hooks";
+      };
+    };
+    llm-agents = {
+      url = "github:numtide/llm-agents.nix";
+      inputs = {
+        flake-parts.follows = "flake-parts";
+        nixpkgs.follows = "nixpkgs";
       };
     };
     luciole.url = "github:noctalia-dev/luciole";

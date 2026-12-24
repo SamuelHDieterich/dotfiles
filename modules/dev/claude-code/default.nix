@@ -8,32 +8,6 @@
       ...
     }:
     let
-      # Upstream ships a single bash script. Wrap it so jq is on PATH rather than
-      # rebuilding it with writeShellApplication, which would inject its own
-      # `set -euo pipefail` into a script not written for it.
-      tokenline =
-        pkgs.runCommand "tokenline"
-          {
-            nativeBuildInputs = [ pkgs.makeWrapper ];
-            meta.mainProgram = "tokenline";
-          }
-          ''
-            install -Dm755 ${inputs.tokenline}/tokenline.sh $out/bin/tokenline
-
-            wrapProgram $out/bin/tokenline \
-              --prefix PATH : ${
-                lib.makeBinPath (
-                  with pkgs;
-                  [
-                    bash # `#!/usr/bin/env bash`, needs 4+
-                    jq
-                    gawk
-                    coreutils
-                  ]
-                )
-              }
-          '';
-
       officialPlugin = name: "${inputs.claude-plugins-official}/plugins/${name}";
 
       # The write-scope guard probes PATH for `py -3`, `python3` and `python`. Pin the interpreter.
@@ -73,6 +47,7 @@
           pr-review-toolkit = officialPlugin "pr-review-toolkit"; # PR review agents
           commit-commands = officialPlugin "commit-commands"; # /commit, /commit-push-pr
           academic-research-skills = academic-research-skills; # Research, paper writing, peer review
+          flightdeck = "${inputs.flightdeck}"; # Live agent dashboard pane, /flightdeck
           flow = ./plugins/flow; # Idea to merged PR on any project and tracker, /flow:setup first
         };
 
@@ -113,6 +88,7 @@
         settings = {
           promptCacheTtl = "1h";
           theme = "dark";
+          tui = "fullscreen";
           spinnerTipsEnabled = false;
           syntaxHighlightingDisabled = false;
           attribution = {
@@ -124,11 +100,8 @@
           # Models write commands for bash; zsh aborts on an unquoted glob with no match.
           env.CLAUDE_CODE_SHELL = lib.getExe pkgs.bash;
 
-          statusLine = {
-            type = "command";
-            command = lib.getExe tokenline;
-            refreshInterval = 1;
-          };
+          # The status line belongs to the `statusLine` command.
+          pluginConfigs."flightdeck@skills-dir".options.statusLine = false;
 
           permissions = {
             # Destructive and irreversible.

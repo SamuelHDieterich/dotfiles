@@ -24,6 +24,15 @@
       url = "github:inbrace-tech/tokenline"; # Cache-aware statusline
       flake = false;
     };
+    llm-agents = {
+      url = "github:numtide/llm-agents.nix"; # AI agent tools: ccstatusline, Claude Desktop
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-parts.follows = "flake-parts";
+    };
+    flightdeck = {
+      url = "github:scasella/claude-flightdeck"; # Live agent dashboard pane
+      flake = false;
+    };
     academic-research-skills = {
       url = "github:Imbad0202/academic-research-skills"; # Research, paper writing, peer review
       flake = false;
