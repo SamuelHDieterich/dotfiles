@@ -36,23 +36,6 @@
 
       officialPlugin = name: "${inputs.claude-plugins-official}/plugins/${name}";
 
-      # The hooks' commands call bare `node`, which would depend on whatever
-      # the host happens to have on PATH. Pin the interpreter instead.
-      caveman = pkgs.runCommand "caveman-plugin" { } ''
-        cp -r --no-preserve=mode,ownership ${inputs.caveman} $out
-
-        substituteInPlace $out/.claude-plugin/plugin.json \
-          --replace-fail '; node \"$HOOK_ROOT' '; ${lib.getExe pkgs.nodejs} \"$HOOK_ROOT'
-      '';
-
-      # Same issue as caveman: hooks call bare `python3`. Pin the interpreter.
-      hookify = pkgs.runCommand "hookify-plugin" { } ''
-        cp -r --no-preserve=mode,ownership ${officialPlugin "hookify"} $out
-
-        substituteInPlace $out/hooks/hooks.json \
-          --replace-fail '"command": "python3 ' '"command": "${lib.getExe' pkgs.python3 "python3"} '
-      '';
-
       # The write-scope guard probes PATH for `py -3`, `python3` and `python`. Pin the interpreter.
       academic-research-skills = pkgs.runCommand "academic-research-skills-plugin" { } ''
         cp -r --no-preserve=mode,ownership ${inputs.academic-research-skills} $out
@@ -88,8 +71,6 @@
           claude-security = officialPlugin "claude-security"; # On-demand vulnerability scan
           pr-review-toolkit = officialPlugin "pr-review-toolkit"; # PR review agents
           commit-commands = officialPlugin "commit-commands"; # /commit, /commit-push-pr
-          caveman = caveman; # Ultra-compressed output mode
-          hookify = hookify; # Author hooks from conversation patterns
           academic-research-skills = academic-research-skills; # Research, paper writing, peer review
         };
 
@@ -163,14 +144,5 @@
           };
         };
       };
-
-      # Installed, but not automatic: without this the plugin turns caveman
-      # on in every session of every repo. Opt a session in with
-      # CAVEMAN_DEFAULT_MODE=full.
-      xdg.configFile."caveman/config.json".source =
-        (pkgs.formats.json { }).generate "caveman-config.json"
-          {
-            defaultMode = "off";
-          };
     };
 }

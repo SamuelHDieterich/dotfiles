@@ -18,10 +18,6 @@
       url = "github:Imbad0202/academic-research-skills";
       flake = false;
     };
-    caveman = {
-      url = "github:JuliusBrussee/caveman";
-      flake = false;
-    };
     claude-code-nix = {
       url = "github:sadjow/claude-code-nix";
       inputs.nixpkgs.follows = "nixpkgs";
