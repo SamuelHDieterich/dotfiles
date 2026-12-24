@@ -12,6 +12,7 @@ let
       dbeaver-bin # Database management
       git # Version control
       lazygit # Git TUI
+      tuicr # Diff review TUI
       devenv # Development environment with nix
       direnv # Autoload environment setup
       # Programming languages
