@@ -1,0 +1,25 @@
+--- a/hooks/register.tsx
++++ b/hooks/register.tsx
+@@ -211,7 +211,7 @@
+ 
+ async function openPane($: EngineInterface, cfg: Config) {
+   // columns apply when docked beside the transcript, rows when seated inline above the prompt.
+-  return $.ui.open({ id: PANE, title: TITLE, columns: cfg.paneColumns, rows: 8 })
++  return $.ui.open({ id: PANE, title: TITLE, backgroundColor: 'transparent', columns: cfg.paneColumns, rows: 8 })
+ }
+ 
+ async function resetAll($: EngineInterface) {
+@@ -300,6 +300,13 @@
+     return next(e)
+   })
+ 
++  on('ui.key', { key: 'ctrl+x f' }, async $ => {
++    const isShown = (await $.ui.panes()).some(pane => pane.id === PANE && pane.isShown)
++    if (isShown) await $.ui.close({ id: PANE })
++    else await openPane($, cfg)
++    return {}
++  })
++
+   on('command.run', { command: 'flightdeck' }, async ($, e) => {
+     const [verb = 'open', arg = ''] = e.args.trim().split(/\s+/)
+     if (verb === 'close') {

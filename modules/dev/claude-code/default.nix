@@ -17,6 +17,13 @@
         substituteInPlace $out/hooks/run_guard.sh \
           --replace-fail 'for cand in "py -3" "python3" "python"; do' 'for cand in "${lib.getExe' pkgs.python3 "python3"}"; do'
       '';
+
+      # Flightdeck has no options for these: a transparent pane background, and ctrl+x f to toggle the pane.
+      flightdeck = pkgs.applyPatches {
+        name = "flightdeck-plugin";
+        src = inputs.flightdeck;
+        patches = [ ./patches/flightdeck.patch ];
+      };
     in
     {
       programs.claude-code = {
@@ -47,7 +54,7 @@
           pr-review-toolkit = officialPlugin "pr-review-toolkit"; # PR review agents
           commit-commands = officialPlugin "commit-commands"; # /commit, /commit-push-pr
           academic-research-skills = academic-research-skills; # Research, paper writing, peer review
-          flightdeck = "${inputs.flightdeck}"; # Live agent dashboard pane, /flightdeck
+          flightdeck = flightdeck; # Live agent dashboard pane, /flightdeck
           flow = ./plugins/flow; # Idea to merged PR on any project and tracker, /flow:setup first
         };
 
