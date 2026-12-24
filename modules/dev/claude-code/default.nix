@@ -52,6 +52,7 @@
 
         context = ./CLAUDE.md;
         rulesDir = ./rules;
+        agents.fact-checker = ./agents/fact-checker.md; # Checks a draft's claims against primary sources
 
         skills = {
           python-stack = ./skills/python-stack;
@@ -113,7 +114,14 @@
           theme = "dark";
           spinnerTipsEnabled = false;
           syntaxHighlightingDisabled = false;
-          includeCoAuthoredBy = false;
+          attribution = {
+            commit = "";
+            pr = "";
+            sessionUrl = false;
+          };
+
+          # Models write commands for bash; zsh aborts on an unquoted glob with no match.
+          env.CLAUDE_CODE_SHELL = lib.getExe pkgs.bash;
 
           statusLine = {
             type = "command";

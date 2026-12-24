@@ -117,6 +117,7 @@
             "CLAUDE.md"
             "rules"
           ]
+          ++ map (name: "agents/${name}.md") (lib.attrNames cfg.agents)
           ++ map (name: "skills/${name}") (
             lib.attrNames cfg.skills
             ++ lib.attrNames cfg.plugins

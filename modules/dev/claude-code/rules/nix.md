@@ -9,6 +9,8 @@ paths:
 
 **`flake.nix` is generated.** Never edit it. Declare inputs in the nearest `inputs.nix` under `flake-file.inputs`, then run `nix run .#write-flake` to regenerate.
 
+A flake only sees files git knows about. Run `git add -N` on a new file before evaluating.
+
 Formatting is nixfmt. The pre-commit hook applies it; `nix fmt` formats the tree by hand.
 
 Modules declare `flake.homeModules.<name>` or `flake.nixosModules.<name>` with plain config. There are no `enable` flags — a host opts out by not importing the module. Compound names are camelCase (`nonNixos`, `claudeCode`).

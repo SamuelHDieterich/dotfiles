@@ -8,6 +8,14 @@ Break lines where the meaning breaks — one clause, one idea, one list item per
 
 Code line width belongs to the formatter. nixfmt, ruff-format and prettier decide it; you don't.
 
+## Documents
+
+Match the length, tone and level of detail of the document or section you are extending. "A bit more" means a few sentences.
+
+When trimming, cut words before facts. Keep uncertainty, diagrams and layout trees.
+
+When describing existing work, state what the code does or what was checked. Describe work in progress as in progress, and planned work as planned.
+
 ## Comments
 
 Keep them short and put them above the code they describe. Comment the why, not the what. If the line already says what it does, the comment is noise.
