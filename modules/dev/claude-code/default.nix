@@ -73,6 +73,7 @@
           pr-review-toolkit = officialPlugin "pr-review-toolkit"; # PR review agents
           commit-commands = officialPlugin "commit-commands"; # /commit, /commit-push-pr
           academic-research-skills = academic-research-skills; # Research, paper writing, peer review
+          flow = ./plugins/flow; # Idea to merged PR on any project and tracker, /flow:setup first
         };
 
         # The marketplace's `*-lsp` plugin dirs are just README+LICENSE; the
