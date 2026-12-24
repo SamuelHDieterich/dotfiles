@@ -177,6 +177,7 @@ in
         luciole # Luciole file manager keybinding
         syncthing # File synchronization
         kdeconnect # KDE Connect daemon
+        claudeDesktop # Claude desktop app
       ];
 
       # Base

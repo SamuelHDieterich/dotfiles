@@ -165,6 +165,7 @@ in
         syncthing # File synchronization
         kdeconnect # KDE Connect daemon
         discord # Discord via Vesktop
+        claudeDesktop # Claude desktop app
       ];
 
       # Base
