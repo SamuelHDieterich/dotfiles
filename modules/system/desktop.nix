@@ -37,6 +37,9 @@
       # Disks
       services.udiskie.enable = true;
 
+      # Notifications
+      home.packages = [ pkgs.libnotify ]; # notify-send, which many programs call by name
+
       # Environment variables
       home.sessionVariables = {
         VISUAL = lib.getExe pkgs.vscode;
