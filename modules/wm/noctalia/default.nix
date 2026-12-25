@@ -7,6 +7,10 @@
       pkgs,
       ...
     }:
+    let
+      # The option only exists when the mango module is imported
+      useMango = config.wayland.windowManager.mango.enable or false;
+    in
     {
       programs.noctalia = {
         enable = true;
@@ -48,7 +52,8 @@
             "noctalia/notes"
             "icefish/phone-connect"
             "lfdominguez/claude-sessions"
-          ];
+          ]
+          ++ lib.optional useMango "ezequiel/mango_layouts";
           plugin_settings."icefish/phone-connect".battery_display = "hidden";
           # The plugin finds accounts with `pgrep -x claude`, which misses the Nix-wrapped binary (its process is named .claude-unwrapped), so list them up front
           plugin_settings."lfdominguez/claude-sessions".config_dirs = lib.mapAttrsToList (
