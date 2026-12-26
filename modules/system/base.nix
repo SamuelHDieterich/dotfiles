@@ -83,14 +83,11 @@
               "@wheel"
             ];
             use-xdg-base-directories = true;
+            # NixOS already adds cache.nixos.org. Listed here too, Nix queries it twice for every path it lacks.
             substituters = [
-              "https://cache.nixos.org"
-              "https://cachix.cachix.org"
               "https://devenv.cachix.org"
             ];
             trusted-public-keys = [
-              "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-              "cachix.cachix.org-1:eWNHQldwUO7G2VkjpnjDbWwy4KQ/HNxht7H4SSoMckM="
               "devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw="
             ];
           };
@@ -241,11 +238,9 @@
             # Without the extra- prefix, the user nix.conf replaces the system lists and drops caches added by other modules
             extra-substituters = [
               "https://devenv.cachix.org"
-              "https://cachix.cachix.org"
             ];
             extra-trusted-public-keys = [
               "devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw="
-              "cachix.cachix.org-1:eWNHQldwUO7G2VkjpnjDbWwy4KQ/HNxht7H4SSoMckM="
             ];
           };
           gc = {
