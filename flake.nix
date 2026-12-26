@@ -26,10 +26,6 @@
       url = "github:anthropics/claude-plugins-official";
       flake = false;
     };
-    devenv = {
-      url = "github:cachix/devenv";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -58,10 +54,7 @@
     import-tree.url = "github:denful/import-tree";
     lanzaboote = {
       url = "github:nix-community/lanzaboote/v1.2.0";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        pre-commit.follows = "git-hooks";
-      };
+      inputs.pre-commit.follows = "git-hooks";
     };
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
@@ -98,10 +91,7 @@
       url = "github:nidhinjs/prompt-master";
       flake = false;
     };
-    sops-nix = {
-      url = "github:Mic92/sops-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    sops-nix.url = "github:Mic92/sops-nix";
     superpowers = {
       url = "github:obra/superpowers";
       flake = false;

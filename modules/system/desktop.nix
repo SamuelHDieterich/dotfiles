@@ -1,3 +1,4 @@
+{ inputs, ... }:
 {
   flake.nixosModules.desktop =
     { pkgs, ... }:
@@ -19,7 +20,8 @@
         packages = with pkgs; [
           nerd-fonts.jetbrains-mono
           caladea
-          google-fonts
+          # No public cache holds it, and stable rarely changes it, so it isn't rebuilt on every nixpkgs bump
+          inputs.nixpkgs-stable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.google-fonts
         ];
       };
 

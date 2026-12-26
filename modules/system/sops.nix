@@ -14,6 +14,9 @@
     }:
     {
       sops = {
+        # The default builds it from the host's nixpkgs, which recompiles it on every bump
+        package = inputs.sops-nix.packages.${pkgs.stdenv.hostPlatform.system}.sops-install-secrets;
+
         defaultSopsFile = ../../secrets/secrets.yaml;
         defaultSopsFormat = "yaml";
 
