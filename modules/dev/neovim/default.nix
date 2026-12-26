@@ -18,6 +18,8 @@
           inputs.self.nixvimModules.neovim
           # Build from this flake's nixpkgs; without it nixvim warns about the `follows` and the startup check fails
           { nixpkgs.source = inputs.nixpkgs; }
+          # Rendering every option for `man nixvim` adds seconds to each evaluation
+          { enableMan = false; }
         ];
       };
     };
