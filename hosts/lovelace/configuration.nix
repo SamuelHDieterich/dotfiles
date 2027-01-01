@@ -20,6 +20,8 @@ in
       imports = with inputs.self.nixosModules; [
         # Operating System modules
         base # Base system configuration
+        sops # Secrets, decrypted with the SSH host key
+        githubToken # GitHub token for Nix
         ssh # OpenSSH, key-only; its host key is this machine's sops identity
         tpmUnlock # LUKS unlocked by the TPM, enrolled on first boot
         zfs # ZFS support, scrubs and snapshot templates

@@ -38,9 +38,11 @@ in
       inherit system;
       config.allowUnfree = true;
     };
-    modules = [
+    modules = with inputs.self.homeModules; [
       inputs.self.homeModules.${hostname} # Base home configuration
-      inputs.self.homeModules.nonNixos # Required for non-NixOS systems
+      nonNixos # Required for non-NixOS systems
+      sops # Secrets, decrypted with the user's SSH key
+      githubToken # GitHub token for Nix
       {
         # Packages
         ## If set in homeModules, the NixOS configuration would duplicate these packages.
@@ -57,6 +59,8 @@ in
       imports = with inputs.self.nixosModules; [
         # Operating System modules
         base # Base system configuration
+        sops # Secrets, decrypted with the SSH host key
+        githubToken # GitHub token for Nix
         lanzaboote # Secure boot configuration
         xdg # XDG portals
         desktop # Keyring, disks, thumbnails, fonts and desktop programs
@@ -98,10 +102,6 @@ in
           variant = "intl";
         }
       ];
-
-      # Secrets
-      ## This laptop decrypts with Samuel's personal age key.
-      sops.age.keyFile = "/home/${username}/.config/sops/age/keys.txt";
 
       # Boot
       lanzaboote.kernelPackages = pkgs.linuxPackages;

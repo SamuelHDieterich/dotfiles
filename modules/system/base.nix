@@ -18,8 +18,6 @@
     in
     {
       imports = with inputs.self.nixosModules; [
-        # Secrets
-        sops
         # Environment variables
         sessionVariables
         # Package bundles
@@ -91,7 +89,6 @@
               "devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw="
             ];
           };
-          extraOptions = "!include ${config.sops.templates.nix-access-token.path}";
           gc = {
             automatic = true;
             dates = "weekly";
@@ -188,8 +185,6 @@
     in
     {
       imports = with inputs.self.homeModules; [
-        # Secrets
-        sops
         # Environment variables
         sessionVariables
         # Package bundles
@@ -222,9 +217,6 @@
           username = cfg.username;
           homeDirectory = cfg.homeDirectory;
         };
-
-        # Secrets
-        sops.age.keyFile = "${cfg.homeDirectory}/.config/sops/age/keys.txt";
 
         # Nix
         nix = {

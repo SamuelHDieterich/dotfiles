@@ -7,9 +7,20 @@ The hostnames are named after famous scientists and inventors.
 - **installer**: USB installer image with SSH and install tooling.
 - [**lovelace**](https://en.wikipedia.org/wiki/Ada_Lovelace): Home server with NixOS (stable), ZFS on LUKS with TPM unlock.
 
+## Secrets
+
+Each machine decrypts with its SSH host key. `.sops.yaml` lists who can open each file, and whoever can open a file can also edit it.
+
+The admin key needs only `sops edit <file>`. To edit with a machine's host key instead, inside `nix develop`:
+
+```bash
+sudo -v
+SOPS_AGE_KEY_CMD='sudo ssh-to-age -private-key -i /etc/ssh/ssh_host_ed25519_key' sops edit <file>
+```
+
 ## Adding a headless host
 
-A headless host imports `ssh`; its SSH host key is its sops identity. Generate the key once, here, so reinstalls keep it.
+A headless host imports `ssh` and `sops`; its SSH host key is its sops identity. Generate the key once, here, so reinstalls keep it.
 
 1. Hardware report and disk name, from the target's current OS:
 
@@ -30,7 +41,7 @@ A headless host imports `ssh`; its SSH host key is its sops identity. Generate t
    ssh-to-age < "$tmp/key.pub"     # → age1…
    ```
 
-3. In `.sops.yaml`, add the recipient as `&<host>`, a rule for `^hosts/<host>/secrets/secrets\.yaml$` with `*primary` and `*<host>` above the shared rule, and `*<host>` to the shared rule. Then:
+3. In `.sops.yaml`, add the recipient as `&<host>`, a rule for `^hosts/<host>/secrets/secrets\.yaml$` with `*admin` and `*<host>` above the shared rule, and `*<host>` to the shared rule. Then:
 
    ```bash
    mkdir -p hosts/<host>/secrets
@@ -44,9 +55,11 @@ A headless host imports `ssh`; its SSH host key is its sops identity. Generate t
    Prove the host can decrypt before installing; a host that can't decrypt its user's password locks you out:
 
    ```bash
-   export SOPS_AGE_KEY=$(ssh-to-age -private-key -i "$tmp/key")
-   sops decrypt hosts/<host>/secrets/secrets.yaml >/dev/null && sops decrypt secrets/secrets.yaml >/dev/null && echo ok
-   unset SOPS_AGE_KEY
+   for f in hosts/<host>/secrets/secrets.yaml secrets/secrets.yaml; do
+     env -u SOPS_AGE_KEY_FILE HOME=/nonexistent XDG_CONFIG_HOME=/nonexistent \
+       SOPS_AGE_KEY_CMD="ssh-to-age -private-key -i $tmp/key" \
+       sops decrypt "$f" >/dev/null && echo "$f ok"
+   done
    rm -r "$tmp"
    ```
 
@@ -62,3 +75,17 @@ A headless host imports `ssh`; its SSH host key is its sops identity. Generate t
    ```
 
 Hosts with an encrypted disk add `--disk-encryption-keys`; see the host's own README.
+
+## Adding an installed machine
+
+Import `sops` on the host, then follow steps 2 and 3 above on the machine. Leave out `facter.json`, and the host's own `secrets.yaml` if it has none. If no key there can open the shared secrets, push, run `sops updatekeys` where the admin key is, then pull.
+
+Before the final `rm`, install the key. Switch only after it prints `installed`:
+
+```bash
+sudo test ! -e /etc/ssh/ssh_host_ed25519_key &&
+  sudo install -D -m 600 "$tmp/key" /etc/ssh/ssh_host_ed25519_key &&
+  echo installed
+```
+
+After a reinstall, don't create a new key: decrypt the stored one with the admin key, as in step 4, and install it the same way.

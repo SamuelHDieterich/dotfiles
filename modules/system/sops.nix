@@ -6,12 +6,7 @@
 { inputs, ... }:
 {
   flake.modules.generic.sops =
-    {
-      config,
-      lib,
-      pkgs,
-      ...
-    }:
+    { pkgs, ... }:
     {
       sops = {
         # The default builds it from the host's nixpkgs, which recompiles it on every bump
@@ -19,29 +14,21 @@
 
         defaultSopsFile = ../../secrets/secrets.yaml;
         defaultSopsFormat = "yaml";
-
-        # Define secrets here to make them available as environment variables and in templates.
-        secrets = {
-          GitHubToken = { };
-        };
-
-        # Define templates that can be included in configuration files.
-        # config.templates.placeholder.<secret>: Access the content of a secret.
-        templates = {
-          nix-access-token.content = ''
-            access-tokens = github.com=${config.sops.placeholder.GitHubToken}
-          '';
-        };
       };
     };
 
   flake.nixosModules.sops =
     { pkgs, ... }:
     {
+      # Modules that need sops import it too. The key makes repeated imports count once.
+      key = "dotfiles#nixosModules.sops";
       imports = [
         inputs.sops-nix.nixosModules.sops
         inputs.self.modules.generic.sops
       ];
+
+      # Activation runs before /home is mounted, so the key must be on the root filesystem.
+      sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
 
       environment.systemPackages = with pkgs; [
         sops
@@ -49,12 +36,15 @@
     };
 
   flake.homeModules.sops =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     {
+      key = "dotfiles#homeModules.sops";
       imports = [
         inputs.sops-nix.homeModules.sops
         inputs.self.modules.generic.sops
       ];
+
+      sops.age.sshKeyFile = "${config.home.homeDirectory}/.ssh/id_ed25519";
 
       home.packages = with pkgs; [
         sops
