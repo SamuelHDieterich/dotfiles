@@ -178,6 +178,7 @@ in
         syncthing # File synchronization
         kdeconnect # KDE Connect daemon
         claudeDesktop # Claude desktop app
+        games # MangoHud overlay layout
       ];
 
       # Base
@@ -210,6 +211,9 @@ in
             cpu_temp_critical_threshold = tjMax - 5;
           };
       };
+
+      # Show only the Nvidia GPU in MangoHud, not the integrated one
+      xdg.configFile."MangoHud/MangoHud.conf".text = "pci_dev=0000:01:00.0";
 
       # Shell
       shell.include = [
