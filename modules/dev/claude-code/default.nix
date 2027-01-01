@@ -107,8 +107,14 @@
           # Models write commands for bash; zsh aborts on an unquoted glob with no match.
           env.CLAUDE_CODE_SHELL = lib.getExe pkgs.bash;
 
-          # The status line belongs to the `statusLine` command.
-          pluginConfigs."flightdeck@skills-dir".options.statusLine = false;
+          # Opened on demand with ctrl+x f; it records while closed.
+          pluginConfigs."flightdeck@skills-dir".options = {
+            openOnStart = false;
+            statusLine = false; # The `statusLine` command owns it
+            panels = "agents,receipt"; # Subagent timings and the last turn's cost
+            motion = "off";
+            paneColumns = 50;
+          };
 
           permissions = {
             # Destructive and irreversible.
